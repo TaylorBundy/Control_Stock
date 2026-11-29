@@ -3,6 +3,7 @@ const presentacion = document.getElementById("presentation-th");
 const btnGuardarMovimiento = document.querySelector("#saveMovement");
 const cantidadMovimientos = document.querySelector("#cantMovimientos");
 const btnBackup = document.querySelector("#quickBackup");
+const LOGO_EMPRESA = "./Imagenes/logo.avif";
 
 //btnBackup.addEventListener("click", realizarBackup);
 btnBackup.addEventListener("click", abrirModalBackup);
@@ -128,6 +129,12 @@ formBackupAuth.addEventListener("submit", async (e) => {
 
 // Funcion que carga al cargar la pagina
 document.addEventListener("DOMContentLoaded", iniciarAplicacion);
+
+// evento del boton para exportar stock existente a PDF
+$("btnExportarPDF").addEventListener("click", exportarStockPDF);
+
+// evento del boton para exportar stock existente a PNG
+$("btnExportarPNG").addEventListener("click", exportarStockPNG);
 
 // Funcion para hacer backup manualmente en googleDrive ejecutado desde el boton
 async function realizarBackup() {
@@ -535,6 +542,634 @@ async function api(url, opts = {}) {
 async function refresh() {
   state = await api("/api/data");
   render();
+}
+
+// Funcion para exportar stock existente a pdf
+async function exportarStockPDF() {
+  // Solo productos con stock positivo
+  const productos = state.stock.filter((p) => Number(p.stock) > 0);
+
+  if (!productos.length) {
+    alert("No hay productos con stock positivo para exportar.");
+    return;
+  }
+
+  // Agrupar por marca
+  const grupos = {};
+
+  productos.forEach((p) => {
+    const marca = p.marca || "Sin marca";
+
+    if (!grupos[marca]) grupos[marca] = [];
+
+    grupos[marca].push(p);
+  });
+
+  // Abrir ventana
+  const ventana = window.open("", "_blank");
+
+  if (!ventana) {
+    alert("Permití las ventanas emergentes para exportar.");
+    return;
+  }
+
+  const fecha = new Date().toLocaleString("es-AR");
+
+  let contenido = `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <base href="${esc(document.baseURI)}">
+
+      <title>Stock positivo - Planillas Marce</title>
+
+      <style>
+
+        @page {
+          size: A4 portrait;
+          margin: 10mm;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          color: #222;
+          margin: 0;
+          font-size: 11px;
+        }
+
+        .encabezado {
+          text-align: center;
+          margin-bottom: 20px;
+          border-bottom: 2px solid #333;
+          padding-bottom: 12px;
+          position: relative;
+        }
+
+        .encabezado h1 {
+          font-size: 22px;
+          margin: 0 0 5px;
+        }
+
+        .encabezado p {
+          color: #666;
+          margin: 0;
+        }
+
+        .marca-titulo {
+          background: #343a40;
+          color: white;
+          padding: 8px 12px;
+          font-size: 14px;
+          font-weight: bold;
+          margin: 16px 0 10px;
+          border-radius: 4px;
+        }
+
+        .contenedor-tarjetas {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 9px;
+        }
+
+        .tarjeta {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          border: 1px solid #ccc;
+          border-radius: 7px;
+          padding: 9px;
+          min-height: 112px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .imagen {
+          width: 85px;
+          min-width: 85px;
+          height: 90px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #ddd;
+          border-radius: 5px;
+          background: #fafafa;
+        }
+
+        .imagen img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+        }
+
+        .sin-foto {
+          display: none;
+          color: #888;
+          font-size: 10px;
+          text-align: center;
+        }
+
+        .datos {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .variedad {
+          font-size: 13px;
+          font-weight: bold;
+          margin-bottom: 5px;
+          overflow-wrap: anywhere;
+        }
+
+        .codigo {
+          color: #666;
+          font-size: 10px;
+          margin-bottom: 7px;
+        }
+
+        .dato {
+          margin: 3px 0;
+          font-size: 10px;
+        }
+
+        .stock {
+          background: #e7f4eb;
+          color: #176b35;
+          padding: 5px;
+          border-radius: 4px;
+          margin-top: 7px;
+          font-weight: bold;
+          font-size: 12px;
+        }
+
+        .resumen {
+          border-top: 2px solid #333;
+          margin-top: 20px;
+          padding-top: 12px;
+          font-size: 12px;
+          font-weight: bold;
+          line-height: 1.8;
+        }
+
+        @media print {
+          body {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+        }
+
+      </style>
+    </head>
+
+    <body>
+
+      <div class="encabezado">
+        <!-- Logo empresa -->
+        <div style="
+          position:absolute;
+          left:15px;
+          top:50%;
+          transform:translateY(-50%);
+          width:110px;
+          height:85px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+        ">
+          <img
+            src="${esc(LOGO_EMPRESA)}"
+            style="
+              max-width:100%;
+              max-height:100%;
+              object-fit:contain;
+            "
+          >
+        </div>
+
+        <div style="text-align:center">
+
+          <h1 style="
+            margin:0 0 8px;
+            font-size:28px;
+          ">
+            STOCK EXISTENTE
+          </h1>
+
+          <div style="color:#666;font-size:14px">
+            Yerbas - "Patria Grande" | ${fecha}
+          </div>
+
+        </div>
+      </div>
+  `;
+
+  let totalProductos = 0;
+  let totalStock = 0;
+
+  // Recorrer marcas
+  Object.entries(grupos).forEach(([marca, items]) => {
+    contenido += `
+      <div class="marca-titulo">
+        ${esc(marca)} — ${items.length} productos
+      </div>
+
+      <div class="contenedor-tarjetas">
+    `;
+
+    items.forEach((p) => {
+      const imagen = p.foto ? esc(photoSrc(p.foto)) : "";
+
+      const peso = Number(p.peso || 0);
+      const stock = Number(p.stock || 0);
+
+      contenido += `
+        <div class="tarjeta">
+
+          <div class="imagen">
+
+            ${
+              imagen
+                ? `
+                  <img
+                    src="${imagen}"
+                    alt="${esc(p.variedad)}"
+                    onerror="
+                      this.style.display='none';
+                      this.nextElementSibling.style.display='flex';
+                    "
+                  >
+                  <span class="sin-foto">Sin foto</span>
+                `
+                : `<span class="sin-foto" style="display:flex">
+                     Sin foto
+                   </span>`
+            }
+
+          </div>
+
+          <div class="datos">
+
+            <div class="variedad">
+              ${esc(p.marca)} - ${esc(p.variedad)}
+            </div>
+
+            <div class="codigo">
+              Código: ${esc(p.codigo)}
+            </div>
+
+            <div class="dato">
+              Marca: ${esc(p.marca)}
+            </div>
+
+            <div class="dato">
+              Presentación: ${esc(p.presentacion)}
+            </div>
+
+            <div class="dato" style="color: red; font-weight: bold; font-size: 13px;">
+              Peso: ${fmt(peso)} Kg
+            </div>
+
+            <div class="stock">
+              ${fmt(stock)} Unidades
+            </div>
+
+          </div>
+
+        </div>
+      `;
+
+      totalProductos++;
+      totalStock += stock;
+    });
+
+    contenido += `</div>`;
+  });
+
+  contenido += `
+      <div class="resumen">
+        Total de productos: ${totalProductos}<br>
+        Stock total: ${fmt(totalStock)} unidades
+      </div>
+
+    </body>
+    </html>
+  `;
+
+  ventana.document.write(contenido);
+  ventana.document.close();
+
+  // Esperar a que las imágenes estén listas
+  const imagenes = Array.from(
+    ventana.document.querySelectorAll(".tarjeta img"),
+  );
+
+  await Promise.all(imagenes.map((img) => img.decode().catch(() => {})));
+
+  ventana.focus();
+  ventana.print();
+}
+
+// Funcion para exportar stock existente a png
+async function exportarStockPNG() {
+  const productos = state.stock.filter((p) => Number(p.stock) > 0);
+
+  if (!productos.length) {
+    alert("No hay productos con stock positivo para exportar.");
+    return;
+  }
+
+  // Cargar html2canvas si todavía no está disponible
+  async function cargarHtml2Canvas() {
+    if (window.html2canvas) return;
+
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+
+      script.src =
+        "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+
+      script.onload = resolve;
+      script.onerror = reject;
+
+      document.head.appendChild(script);
+    });
+  }
+
+  const btn = $("btnExportarPNG");
+
+  try {
+    if (btn) btn.disabled = true;
+
+    await cargarHtml2Canvas();
+
+    // Agrupar por marca
+    const grupos = {};
+
+    productos.forEach((p) => {
+      const marca = p.marca || "Sin marca";
+
+      if (!grupos[marca]) grupos[marca] = [];
+
+      grupos[marca].push(p);
+    });
+
+    const fecha = new Date().toLocaleString("es-AR");
+
+    // Crear contenedor temporal
+    const contenedor = document.createElement("div");
+
+    contenedor.style.cssText = `
+      position: fixed;
+      left: -15000px;
+      top: 0;
+      width: 1100px;
+      background: #ffffff;
+      color: #222;
+      padding: 35px;
+      font-family: Arial, sans-serif;
+      z-index: -1;
+    `;
+
+    let html = `
+      <div class="encabezado" style="text-align: center;
+          margin-bottom: 20px;
+          border-bottom: 2px solid #333;
+          padding-bottom: 12px;
+          position: relative;">
+        <!-- Logo empresa -->
+        <div style="
+          position:absolute;
+          left:15px;
+          top:50%;
+          transform:translateY(-50%);
+          width:110px;
+          height:85px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+        ">
+          <img
+            src="${esc(LOGO_EMPRESA)}"
+            style="
+              max-width:100%;
+              max-height:100%;
+              object-fit:contain;
+            "
+          >
+        </div>
+
+        <div style="text-align:center">
+
+          <h1 style="
+            margin:0 0 8px;
+            font-size:28px;
+          ">
+            STOCK EXISTENTE
+          </h1>
+
+          <div style="color:#666;font-size:14px">
+            Yerbas - "Patria Grande" | ${fecha}
+          </div>
+
+        </div>
+      </div>
+    `;
+
+    let totalStock = 0;
+
+    // Generar tarjetas
+    Object.entries(grupos).forEach(([marca, items]) => {
+      html += `
+        <div style="
+          background:#343a40;
+          color:white;
+          padding:12px 15px;
+          margin:25px 0 12px;
+          font-size:18px;
+          font-weight:bold;
+          border-radius:5px;
+        ">
+          ${esc(marca)}
+          <span style="font-size:13px;font-weight:normal">
+            — ${items.length} productos
+          </span>
+        </div>
+
+        <div style="
+          display:grid;
+          grid-template-columns:repeat(2, 1fr);
+          gap:12px;
+        ">
+      `;
+
+      items.forEach((p) => {
+        const imagen = p.foto ? esc(photoSrc(p.foto)) : "";
+
+        const stock = Number(p.stock || 0);
+
+        totalStock += stock;
+
+        html += `
+          <div style="
+            display:flex;
+            align-items:center;
+            gap:12px;
+            min-height:145px;
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:8px;
+            background:#fff;
+            box-sizing:border-box;
+            break-inside:avoid;
+          ">
+
+            <div style="
+              width:110px;
+              min-width:110px;
+              height:120px;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              border:1px solid #ddd;
+              border-radius:6px;
+              background:#fafafa;
+            ">
+
+              ${
+                imagen
+                  ? `
+                    <img
+                      src="${imagen}"
+                      style="
+                        max-width:100%;
+                        max-height:100%;
+                        object-fit:contain;
+                      "
+                      onerror="this.style.display='none'"
+                    >
+                  `
+                  : `<span style="font-size:11px;color:#888">
+                       Sin foto
+                     </span>`
+              }
+
+            </div>
+
+            <div style="flex:1;min-width:0">
+
+              <div style="
+                font-size:16px;
+                font-weight:bold;
+                margin-bottom:7px;
+                overflow-wrap:anywhere;
+              ">
+                ${esc(p.marca)} - ${esc(p.variedad)}
+              </div>
+
+              <div style="font-size:12px;color:#666;margin-bottom:8px">
+                Código: ${esc(p.codigo)}
+              </div>
+
+              <div style="font-size:12px;margin:4px 0">
+                Marca: ${esc(p.marca)}
+              </div>
+
+              <div style="font-size:12px;margin:4px 0">
+                Presentación: ${esc(p.presentacion)}
+              </div>
+
+              <div style="margin:4px 0;color: red; font-weight: bold; font-size: 13px;">
+                Peso: ${fmt(p.peso)} Kg
+              </div>
+
+              <div style="
+                background:#e7f4eb;
+                color:#176b35;
+                padding:7px;
+                margin-top:9px;
+                border-radius:5px;
+                font-size:15px;
+                font-weight:bold;
+              ">
+                ${fmt(stock)} Unidades
+              </div>
+
+            </div>
+
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+    });
+
+    html += `
+      <div style="
+        border-top:2px solid #333;
+        margin-top:30px;
+        padding-top:15px;
+        font-size:15px;
+        font-weight:bold;
+        line-height:1.8;
+      ">
+        Total de productos: ${productos.length}<br>
+        Stock total: ${fmt(totalStock)} unidades
+      </div>
+    `;
+
+    contenedor.innerHTML = html;
+
+    document.body.appendChild(contenedor);
+
+    // Esperar carga de imágenes
+    const imagenes = Array.from(contenedor.querySelectorAll("img"));
+
+    await Promise.all(
+      imagenes.map((img) => {
+        if (img.complete) {
+          return img.decode?.().catch(() => {});
+        }
+
+        return new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+      }),
+    );
+
+    // Generar imagen
+    const canvas = await html2canvas(contenedor, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+    });
+
+    // Descargar PNG
+    const enlace = document.createElement("a");
+
+    enlace.download = `stock_positivo_${new Date()
+      .toISOString()
+      .slice(0, 10)}.png`;
+
+    enlace.href = canvas.toDataURL("image/png");
+
+    enlace.click();
+
+    // Limpiar
+    contenedor.remove();
+  } catch (error) {
+    console.error("Error exportando PNG:", error);
+
+    alert("No se pudo generar la imagen del stock.");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function render() {

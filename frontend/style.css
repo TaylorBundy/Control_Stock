@@ -759,7 +759,9 @@ dialog::backdrop {
 #cancelar,
 #saveMovement,
 #modalCancel,
-#modalConfirm {
+#modalConfirm,
+#btnExportarPDF,
+#btnExportarPNG {
   /* background: transparent url(./Imagenes/iconos/agregar-producto.avif) no-repeat center / cover; */
   display: flex;
   justify-content: center;

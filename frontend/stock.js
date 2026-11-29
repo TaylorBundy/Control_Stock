@@ -248,6 +248,521 @@ async function api(url) {
   return data;
 }
 
+async function exportarStockPDF() {
+  // Solo productos con stock positivo
+  const productos = state.stock.filter((p) => Number(p.stock) > 0);
+
+  if (!productos.length) {
+    alert("No hay productos con stock positivo para exportar.");
+    return;
+  }
+
+  // Agrupar por marca
+  const grupos = {};
+
+  productos.forEach((p) => {
+    const marca = p.marca || "Sin marca";
+
+    if (!grupos[marca]) grupos[marca] = [];
+
+    grupos[marca].push(p);
+  });
+
+  // Abrir ventana
+  const ventana = window.open("", "_blank");
+
+  if (!ventana) {
+    alert("Permití las ventanas emergentes para exportar.");
+    return;
+  }
+
+  const fecha = new Date().toLocaleString("es-AR");
+
+  let contenido = `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <base href="${esc(document.baseURI)}">
+
+      <title>Stock positivo - Planillas Marce</title>
+
+      <style>
+
+        @page {
+          size: A4 portrait;
+          margin: 10mm;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          color: #222;
+          margin: 0;
+          font-size: 11px;
+        }
+
+        .encabezado {
+          text-align: center;
+          margin-bottom: 20px;
+          border-bottom: 2px solid #333;
+          padding-bottom: 12px;
+        }
+
+        .encabezado h1 {
+          font-size: 22px;
+          margin: 0 0 5px;
+        }
+
+        .encabezado p {
+          color: #666;
+          margin: 0;
+        }
+
+        .marca-titulo {
+          background: #343a40;
+          color: white;
+          padding: 8px 12px;
+          font-size: 14px;
+          font-weight: bold;
+          margin: 16px 0 10px;
+          border-radius: 4px;
+        }
+
+        .contenedor-tarjetas {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 9px;
+        }
+
+        .tarjeta {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          border: 1px solid #ccc;
+          border-radius: 7px;
+          padding: 9px;
+          min-height: 112px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .imagen {
+          width: 85px;
+          min-width: 85px;
+          height: 90px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #ddd;
+          border-radius: 5px;
+          background: #fafafa;
+        }
+
+        .imagen img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+        }
+
+        .sin-foto {
+          display: none;
+          color: #888;
+          font-size: 10px;
+          text-align: center;
+        }
+
+        .datos {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .variedad {
+          font-size: 13px;
+          font-weight: bold;
+          margin-bottom: 5px;
+          overflow-wrap: anywhere;
+        }
+
+        .codigo {
+          color: #666;
+          font-size: 10px;
+          margin-bottom: 7px;
+        }
+
+        .dato {
+          margin: 3px 0;
+          font-size: 10px;
+        }
+
+        .stock {
+          background: #e7f4eb;
+          color: #176b35;
+          padding: 5px;
+          border-radius: 4px;
+          margin-top: 7px;
+          font-weight: bold;
+          font-size: 12px;
+        }
+
+        .resumen {
+          border-top: 2px solid #333;
+          margin-top: 20px;
+          padding-top: 12px;
+          font-size: 12px;
+          font-weight: bold;
+          line-height: 1.8;
+        }
+
+        @media print {
+          body {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+        }
+
+      </style>
+    </head>
+
+    <body>
+
+      <div class="encabezado">
+        <h1>STOCK POSITIVO</h1>
+        <p>Planillas Marce | ${fecha}</p>
+      </div>
+  `;
+
+  let totalProductos = 0;
+  let totalStock = 0;
+
+  // Recorrer marcas
+  Object.entries(grupos).forEach(([marca, items]) => {
+    contenido += `
+      <div class="marca-titulo">
+        ${esc(marca)} — ${items.length} productos
+      </div>
+
+      <div class="contenedor-tarjetas">
+    `;
+
+    items.forEach((p) => {
+      const imagen = p.foto ? esc(photoSrc(p.foto)) : "";
+
+      const peso = Number(p.peso || 0);
+      const stock = Number(p.stock || 0);
+
+      contenido += `
+        <div class="tarjeta">
+
+          <div class="imagen">
+
+            ${
+              imagen
+                ? `
+                  <img
+                    src="${imagen}"
+                    alt="${esc(p.variedad)}"
+                    onerror="
+                      this.style.display='none';
+                      this.nextElementSibling.style.display='flex';
+                    "
+                  >
+                  <span class="sin-foto">Sin foto</span>
+                `
+                : `<span class="sin-foto" style="display:flex">
+                     Sin foto
+                   </span>`
+            }
+
+          </div>
+
+          <div class="datos">
+
+            <div class="variedad">
+              ${esc(p.variedad)}
+            </div>
+
+            <div class="codigo">
+              Código: ${esc(p.codigo)}
+            </div>
+
+            <div class="dato">
+              Marca: ${esc(p.marca)}
+            </div>
+
+            <div class="dato">
+              Presentación: ${esc(p.presentacion)}
+            </div>
+
+            <div class="dato">
+              Peso: ${fmt(peso)} Kg
+            </div>
+
+            <div class="stock">
+              ${fmt(stock)} Unidades
+            </div>
+
+          </div>
+
+        </div>
+      `;
+
+      totalProductos++;
+      totalStock += stock;
+    });
+
+    contenido += `</div>`;
+  });
+
+  contenido += `
+      <div class="resumen">
+        Total de productos: ${totalProductos}<br>
+        Stock total: ${fmt(totalStock)} unidades
+      </div>
+
+    </body>
+    </html>
+  `;
+
+  ventana.document.write(contenido);
+  ventana.document.close();
+
+  // Esperar a que las imágenes estén listas
+  const imagenes = Array.from(
+    ventana.document.querySelectorAll(".tarjeta img"),
+  );
+
+  await Promise.all(imagenes.map((img) => img.decode().catch(() => {})));
+
+  ventana.focus();
+  ventana.print();
+}
+
+function exportarStockPDF2() {
+  // Obtener únicamente productos con stock positivo
+  const productos = state.stock.filter((p) => Number(p.stock) > 0);
+
+  if (!productos.length) {
+    alert("No hay productos con stock positivo para exportar.");
+    return;
+  }
+
+  // Agrupar productos por marca
+  const grupos = {};
+
+  productos.forEach((p) => {
+    const marca = p.marca || "Sin marca";
+
+    if (!grupos[marca]) {
+      grupos[marca] = [];
+    }
+
+    grupos[marca].push(p);
+  });
+
+  // Formatear números
+  const numero = (valor) =>
+    Number(valor || 0).toLocaleString("es-AR", {
+      maximumFractionDigits: 2,
+    });
+
+  // Fecha de generación
+  const fecha = new Date().toLocaleString("es-AR");
+
+  // Crear ventana de impresión
+  const ventana = window.open("", "_blank");
+
+  if (!ventana) {
+    alert("Permití las ventanas emergentes para exportar el PDF.");
+    return;
+  }
+
+  let contenido = `
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+
+            <title>Stock positivo</title>
+
+            <style>
+
+                @page {
+                    size: A4 landscape;
+                    margin: 12mm;
+                }
+
+                body {
+                    font-family: Arial, sans-serif;
+                    color: #222;
+                    font-size: 11px;
+                }
+
+                h1 {
+                    text-align: center;
+                    margin-bottom: 5px;
+                }
+
+                .fecha {
+                    text-align: center;
+                    color: #666;
+                    margin-bottom: 25px;
+                }
+
+                h2 {
+                    background: #e9ecef;
+                    padding: 8px;
+                    margin-top: 20px;
+                    margin-bottom: 5px;
+                    font-size: 14px;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-bottom: 15px;
+                }
+
+                th, td {
+                    border: 1px solid #ccc;
+                    padding: 6px;
+                    text-align: center;
+                }
+
+                th {
+                    background: #343a40;
+                    color: white;
+                }
+
+                tr:nth-child(even) {
+                    background: #f5f5f5;
+                }
+
+                .total {
+                    margin-top: 20px;
+                    font-weight: bold;
+                    font-size: 12px;
+                }
+
+                thead {
+                    display: table-header-group;
+                }
+
+                tr {
+                    page-break-inside: avoid;
+                }
+
+            </style>
+        </head>
+
+        <body>
+
+            <h1>INFORME DE STOCK POSITIVO</h1>
+
+            <div class="fecha">
+                Generado: ${fecha}
+            </div>
+    `;
+
+  let totalProductos = 0;
+  let totalUnidades = 0;
+  let totalKg = 0;
+
+  // Generar tablas por marca
+  Object.entries(grupos).forEach(([marca, items]) => {
+    contenido += `
+            <h2>${escaparHTML(marca)}</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Variedad</th>
+                        <th>Presentación</th>
+                        <th>Peso</th>
+                        <th>Ingresos</th>
+                        <th>Salidas</th>
+                        <th>Stock</th>
+                        <th>Stock KG</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+        `;
+
+    items.forEach((p) => {
+      const stock = Number(p.stock || 0);
+      const stockKg = Number(p.stock_kg ?? stock * Number(p.peso || 0));
+
+      contenido += `
+                <tr>
+                    <td>${escaparHTML(p.codigo)}</td>
+                    <td>${escaparHTML(p.variedad)}</td>
+                    <td>${escaparHTML(p.presentacion)}</td>
+                    <td>${numero(p.peso)}</td>
+                    <td>${numero(p.ingresos)}</td>
+                    <td>${numero(p.salidas)}</td>
+                    <td><strong>${numero(stock)}</strong></td>
+                    <td>${numero(stockKg)}</td>
+                </tr>
+            `;
+
+      totalProductos++;
+      totalUnidades += stock;
+      totalKg += stockKg;
+    });
+
+    contenido += `
+                </tbody>
+            </table>
+        `;
+  });
+
+  contenido += `
+        <div class="total">
+            Productos disponibles: ${totalProductos}<br>
+            Unidades disponibles: ${numero(totalUnidades)}<br>
+            Stock total KG: ${numero(totalKg)}
+        </div>
+
+        </body>
+        </html>
+    `;
+
+  ventana.document.write(contenido);
+  ventana.document.close();
+
+  ventana.onload = () => {
+    ventana.focus();
+    ventana.print();
+  };
+}
+
+// Escapar caracteres HTML
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(
+    /[&<>"']/g,
+    (caracter) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      })[caracter],
+  );
+}
+
+// document
+//   .querySelector("#btnExportarPDF")
+//   .addEventListener("click", exportarStockPDF);
+
+$("btnExportarPDF").addEventListener("click", exportarStockPDF);
+
 // ========================================
 // CÁLCULO DE STOCK
 // ========================================
