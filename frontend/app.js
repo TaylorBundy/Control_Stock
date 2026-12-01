@@ -1185,6 +1185,7 @@ async function exportarStockPNG() {
   }
 }
 
+// Funcion que renderiza la vista principal
 function render() {
   const s = state.stock || [];
   $("statProducts").textContent = state.products.length;
