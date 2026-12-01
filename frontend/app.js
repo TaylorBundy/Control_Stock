@@ -11,6 +11,7 @@ let guardandoMovimiento = false;
 let imagenExpandida = false;
 let vistaActual;
 let destino;
+let elPeso;
 let a = "";
 let b = "";
 let scrolll = "";
@@ -784,6 +785,13 @@ async function exportarStockPDF() {
       const imagen = p.foto ? esc(photoSrc(p.foto)) : "";
 
       const peso = Number(p.peso || 0);
+      console.log(peso);
+      if (peso === 0.5) {
+        elPeso = "500 Gramos";
+      } else if (peso === 1) {
+        elPeso = "1 Kilogramo";
+      }
+      console.log(elPeso);
       const stock = Number(p.stock || 0);
 
       contenido += `
@@ -830,7 +838,7 @@ async function exportarStockPDF() {
             </div>
 
             <div class="dato" style="color: red; font-weight: bold; font-size: 13px;">
-              Peso: ${fmt(peso)} Kg
+              Peso: ${elPeso}
             </div>
 
             <div class="stock">
@@ -1010,6 +1018,11 @@ async function exportarStockPNG() {
         const imagen = p.foto ? esc(photoSrc(p.foto)) : "";
 
         const stock = Number(p.stock || 0);
+        if (p.peso === 0.5) {
+          elPeso = "500 Gramos";
+        } else if (p.peso === 1) {
+          elPeso = "1 Kilogramo";
+        }
 
         totalStock += stock;
 
@@ -1083,7 +1096,7 @@ async function exportarStockPNG() {
               </div>
 
               <div style="margin:4px 0;color: red; font-weight: bold; font-size: 13px;">
-                Peso: ${fmt(p.peso)} Kg
+                Peso: ${elPeso}
               </div>
 
               <div style="
