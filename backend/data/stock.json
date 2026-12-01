@@ -87,7 +87,7 @@
       "variedad": "Frutos del Valle",
       "presentacion": "Pack",
       "peso": 0.5,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Ffrutos_del_valle.avif",
+      "foto": "./Imagenes/Cbse/frutos_del_valle.avif",
       "observaciones": ""
     },
     {
@@ -96,7 +96,7 @@
       "variedad": "Frutos Tropicales",
       "presentacion": "Pack",
       "peso": 0.5,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Ffrutos_tropicales.avif",
+      "foto": "./Imagenes/Cbse/frutos_tropicales.avif",
       "observaciones": ""
     },
     {
@@ -105,7 +105,7 @@
       "variedad": "Silueta",
       "presentacion": "Pack",
       "peso": 0.5,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Fsilueta.avif",
+      "foto": "./Imagenes/Cbse/silueta.avif",
       "observaciones": ""
     },
     {
@@ -168,7 +168,7 @@
       "variedad": "verde",
       "presentacion": "Pack",
       "peso": 0.5,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FPipore%2Fverde.avif",
+      "foto": "./Imagenes/Pipore/verde.avif",
       "observaciones": ""
     },
     {
@@ -177,7 +177,7 @@
       "variedad": "verde",
       "presentacion": "Pack",
       "peso": 1.0,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FPipore%2Fverde.avif",
+      "foto": "./Imagenes/Pipore/verde.avif",
       "observaciones": ""
     },
     {
@@ -186,7 +186,7 @@
       "variedad": "roja",
       "presentacion": "Pack",
       "peso": 0.5,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FPipore%2Froja.avif",
+      "foto": "./Imagenes/Pipore/roja.avif",
       "observaciones": ""
     },
     {
@@ -195,7 +195,7 @@
       "variedad": "roja",
       "presentacion": "Pack",
       "peso": 1.0,
-      "foto": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FPipore%2Froja.avif",
+      "foto": "./Imagenes/Pipore/roja.avif",
       "observaciones": ""
     },
     {
@@ -574,12 +574,12 @@
     "cachamate|cachamatecomun1000": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCachamate%2Fcachamate_comun_1000.avif",
     "cachamate|cachamatecomun500": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCachamate%2Fcachamate_comun_500.avif",
     "cbse|frutosdelbosque": "./Imagenes/Cbse/frutos_del_bosque.avif",
-    "cbse|frutosdelvalle": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Ffrutos_del_valle.avif",
-    "cbse|frutostropicales": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Ffrutos_tropicales.avif",
-    "cbse|hierbaslitoral": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Fhierbas_litoral.avif",
-    "cbse|silueta": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FCbse%2Fsilueta.avif",
-    "pipore|roja": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FPipore%2Froja.avif",
-    "pipore|verde": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FPipore%2Fverde.avif",
+    "cbse|frutosdelvalle": "./Imagenes/Cbse/frutos_del_valle.avif",
+    "cbse|frutostropicales": "./Imagenes/Cbse/frutos_tropicales.avif",
+    "cbse|hierbaslitoral": "./Imagenes/Cbse/hierbas_litoral.avif",
+    "cbse|silueta": "./Imagenes/Cbse/silueta.avif",
+    "pipore|roja": "./Imagenes/Pipore/roja.avif",
+    "pipore|verde": "./Imagenes/Pipore/verde.avif",
     "rosamonte|rosamonte": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FRosamonte%2Frosamonte.avif",
     "rosamonte|rosamontesuave": "https://control-stock-yerbas-api.onrender.com/api/github-image?path=frontend%2FImagenes%2FRosamonte%2Frosamonte_suave.avif",
     "cachamate|verde": "./Imagenes/Cachamate/verde.avif"
