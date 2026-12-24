@@ -137,6 +137,8 @@ $("btnExportarPDF").addEventListener("click", exportarStockPDF);
 // evento del boton para exportar stock existente a PNG
 $("btnExportarPNG").addEventListener("click", exportarStockPNG);
 
+$("btnExportarAfiche").addEventListener("click", exportarAfichePNG);
+
 // Funcion para hacer backup manualmente en googleDrive ejecutado desde el boton
 async function realizarBackup() {
   //const btnBackup = document.querySelector("#quickBackup");
@@ -281,6 +283,9 @@ function iniciarAplicacion() {
   if (plataforma.includes("Android")) {
     document.querySelector("#btnJSON").classList.add("hide");
     document.querySelector("#btnSERVER").classList.add("hide");
+    document.querySelector("#btnExportarPDF").classList.add("hide");
+    document.querySelector("#btnExportarPNG").classList.add("hide");
+    document.querySelector("#btnExportarAfiche").classList.add("hide");
     document.querySelector(
       "body > div.shell > aside > div.brand > div.brand-icon > img",
     ).src = "./Imagenes/logo2.avif";
@@ -1180,6 +1185,278 @@ async function exportarStockPNG() {
     console.error("Error exportando PNG:", error);
 
     alert("No se pudo generar la imagen del stock.");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function exportarAfichePNG() {
+  const productos = state.stock.filter((p) => Number(p.stock) > 0 && p.foto);
+
+  if (!productos.length) {
+    alert("No hay productos con stock positivo y fotografías.");
+    return;
+  }
+
+  // Rutas de las imágenes
+  const FONDO_AFICHE = "./Imagenes/fondo-afiche.avif";
+  const ENCABEZADO_AFICHE = "./Imagenes/encabezado-afiche.avif";
+  const LOGO_EMPRESA = "./Imagenes/logo3.avif";
+
+  const btn = $("btnExportarAfiche");
+
+  try {
+    if (btn) btn.disabled = true;
+
+    // Cargar html2canvas
+    if (!window.html2canvas) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src =
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+
+        script.onload = resolve;
+        script.onerror = reject;
+
+        document.head.appendChild(script);
+      });
+    }
+
+    const fecha = new Date().toLocaleDateString("es-AR");
+
+    // Contenedor del afiche
+    const afiche = document.createElement("div");
+
+    // afiche.style.cssText = `
+    //   position:fixed;
+    //   left:-20000px;
+    //   top:0;
+    //   width:1080px;
+    //   background:#f4f1e7;
+    //   font-family:Arial,sans-serif;
+    //   overflow:hidden;
+    // `;
+    afiche.style.cssText = `
+      position:fixed;
+      left:-20000px;
+      top:0;
+      width:1080px;
+      background-color:#23452b;
+      background-image:url("${FONDO_AFICHE}");
+      background-size:cover;
+      background-position:center center;
+      background-repeat:no-repeat;
+      font-family:Arial,sans-serif;
+      overflow:hidden;
+    `;
+
+    // Encabezado
+    let html = `
+
+      <div style="
+        position:relative;
+        height:420px;
+        overflow:hidden;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+      ">
+
+        <img
+          src="${esc(ENCABEZADO_AFICHE)}"
+          style="
+            position:absolute;
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            object-position:center;
+          "
+        >
+
+        <div style="
+          position:absolute;
+          inset:0;
+          background:rgba(0,35,10,.48);
+        "></div>
+
+        <div style="
+          position:relative;
+          z-index:2;
+          text-align:center;
+          color:white;
+          padding:30px;
+          width:100%;
+          text-shadow:0 2px 6px #000;
+        ">
+
+          <img
+            src="${esc(LOGO_EMPRESA)}"
+            style="
+              max-width:410px;
+              max-height:220px;
+              object-fit:contain;
+              margin-bottom:20px;
+            "
+            onerror="this.style.display='none'"
+          >
+
+          <h1 style="
+            font-size:42px;
+            margin:5px 0;
+            font-weight:900;
+            letter-spacing:1px;
+          ">
+            VARIEDADES DE YERBA MATE
+          </h1>
+
+          <div style="
+            font-size:34px;
+            font-weight:bold;
+            margin-top:12px;
+            letter-spacing:3px;
+          ">
+            STOCK DISPONIBLE
+          </div>
+
+          <div style="
+            font-size:34px;
+            margin-top:15px;
+          ">
+            Temuco - Chile
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Productos -->
+
+      <div style="
+        padding:20px;
+        background:rgba(244,241,231,.35);
+      ">
+
+        <div style="
+          text-align:center;
+          font-size:23px;
+          font-weight:bold;
+          color:#24532e;
+          margin-bottom:25px;
+        ">
+          NUESTROS PRODUCTOS
+        </div>
+
+        <div style="
+          display:grid;
+          grid-template-columns:repeat(4, 1fr);
+          gap:8px;
+        ">
+    `;
+
+    // Fotografías individuales
+    //productos.forEach((p) => {
+    productos.forEach((p, i) => {
+      const rotacion = i % 2 === 0 ? -5 : 5;
+      const imagen = photoSrc(p.foto);
+
+      html += `
+
+        <div style="
+          height:245px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          padding:5px;
+          
+          background: rgba(255,255,255,.2);
+          backdrop-filter:blur(3px);
+          border:1px solid #d9dfd1;
+          border-radius:12px;
+          box-sizing:border-box;
+        ">
+
+          <img class="afiche-producto"
+            src="${esc(imagen)}"
+            style="
+              width:100%;
+              height:100%;
+              object-fit:contain;
+              transform:rotate(${rotacion}deg);
+            "
+          >
+
+        </div>
+
+      `;
+    });
+
+    html += `
+
+        </div>
+
+        <div style="
+          text-align:center;
+          margin-top:30px;
+          padding:15px;
+          color:#486147;
+          font-size:15px;
+          font-weight:bold;
+        ">
+          PATRIA GRANDE · EXPORTACIONES E IMPORTACIONES
+          <div style="font-size:12px;margin-top:8px">
+            Actualizado: ${fecha}
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    afiche.innerHTML = html;
+
+    document.body.appendChild(afiche);
+
+    // Esperar todas las imágenes
+    const imagenes = Array.from(afiche.querySelectorAll("img"));
+
+    await Promise.all(
+      imagenes.map((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          return img.decode?.().catch(() => {});
+        }
+
+        return new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+      }),
+    );
+
+    // Renderizar PNG
+    const canvas = await html2canvas(afiche, {
+      scale: 2,
+      backgroundColor: "#f4f1e7",
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      width: 1080,
+      windowWidth: 1080,
+    });
+
+    // Descargar
+    const enlace = document.createElement("a");
+
+    enlace.download = `Afiche_Stock_Yerbas_${new Date().toISOString().slice(0, 10)}.png`;
+
+    enlace.href = canvas.toDataURL("image/png");
+
+    enlace.click();
+
+    afiche.remove();
+  } catch (error) {
+    console.error("Error generando afiche:", error);
+
+    alert("No se pudo generar el afiche. Revisá las imágenes.");
   } finally {
     if (btn) btn.disabled = false;
   }
