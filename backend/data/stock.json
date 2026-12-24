@@ -177,7 +177,7 @@
       "variedad": "verde1K",
       "presentacion": "Pack",
       "peso": 1.0,
-      "foto": "./Imagenes/Pipore/verde.avif",
+      "foto": "./Imagenes/Pipore/verde1K.avif",
       "observaciones": ""
     },
     {
@@ -558,6 +558,7 @@
     "pipore|verde": "./Imagenes/Pipore/verde.avif",
     "pipore|roja": "./Imagenes/Pipore/roja.avif",
     "pipore|roja1k": "./Imagenes/Pipore/roja1K.avif",
+    "pipore|verde1k": "./Imagenes/Pipore/verde1K.avif",
     "amanda|comun": "./Imagenes/Amanda/amanda.avif",
     "verdeflor|naranja500": "./Imagenes/Verdeflor/naranja500.avif",
     "verdeflor|naranja1000": "./Imagenes/Verdeflor/naranja1000.avif",
