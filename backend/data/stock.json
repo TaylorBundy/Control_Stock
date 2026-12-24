@@ -213,7 +213,7 @@
       "variedad": "suave1k",
       "presentacion": "Pack",
       "peso": 1.0,
-      "foto": "./Imagenes/Rosamonte/suave.avif",
+      "foto": "./Imagenes/Rosamonte/suave1K.avif",
       "observaciones": ""
     },
     {
@@ -555,6 +555,7 @@
     "cbse|silueta": "./Imagenes/Cbse/silueta.avif",
     "rosamonte|suave": "./Imagenes/Rosamonte/suave.avif",
     "rosamonte|comun": "./Imagenes/Rosamonte/comun.avif",
+    "rosamonte|suave1k": "./Imagenes/Rosamonte/suave1K.avif",
     "pipore|verde": "./Imagenes/Pipore/verde.avif",
     "pipore|roja": "./Imagenes/Pipore/roja.avif",
     "pipore|roja1k": "./Imagenes/Pipore/roja1K.avif",
